@@ -1,0 +1,29 @@
+[package]
+name = "live_leonida_weather"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.77"
+description = "GTA VI plugin for VISE: applies real-world weather from Open-Meteo to the game."
+license = "MIT"
+readme = "README.md"
+publish = false
+
+[lib]
+# `cdylib` gives live_leonida_weather.dll (Windows) or liblive_leonida_weather.so (Linux).
+# build.cmd copies the DLL to dist/LiveLeonidaWeather.asi.
+crate-type = ["cdylib"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+# Blocking HTTP client, used only on the worker thread. No async runtime.
+ureq = { version = "2", default-features = false, features = ["tls"] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+# Keep the default panic = "unwind": every FFI entry point catches panics so that
+# a bug in the plugin can never take the game down.
